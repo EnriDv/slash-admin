@@ -1,5 +1,6 @@
 import { Icon } from "@/components/icon";
 import LocalePicker from "@/components/locale-picker";
+import { CompanySelect } from "@/components/inventory";
 import { useSettings } from "@/store/settingStore";
 import { Button } from "@/ui/button";
 import { cn } from "@/utils";
@@ -26,10 +27,15 @@ export default function Header({ leftSlot }: HeaderProps) {
 				"h-[var(--layout-header-height)] ",
 			)}
 		>
-			<div className="flex items-center">
+			<div className="flex items-center gap-4">
 				{leftSlot}
 
 				<div className="hidden md:block ml-4">{breadCrumb && <BreadCrumb />}</div>
+
+				<div className="hidden lg:block border-l border-border h-6" />
+				<div className="hidden lg:block">
+					<CompanySelect />
+				</div>
 			</div>
 
 			<div className="flex items-center gap-1">

@@ -27,36 +27,50 @@ const allItems = navData.reduce((acc: any[], group) => {
 	return concat(acc, flattenedItems);
 }, []);
 
-const Main = () => {
+interface MainProps {
+	children?: React.ReactNode;
+}
+
+const Main = ({ children }: MainProps) => {
 	const { themeStretch } = useSettings();
 
 	const { pathname } = useLocation();
 	const currentNavAuth = findAuthByPath(pathname);
 
-	return (
-		<AuthGuard checkAny={currentNavAuth} fallback={<Page403 />}>
-			<main
-				data-slot="slash-layout-main"
-				className={cn(
-					"flex-auto w-full flex flex-col",
-					"transition-[max-width] duration-300 ease-in-out",
-					"px-4 sm:px-6 py-4 sm:py-6 md:px-8 mx-auto",
-					{
-						"max-w-full": themeStretch,
-						"xl:max-w-screen-xl": !themeStretch,
-					},
-				)}
-				style={{
-					willChange: "max-width",
-				}}
-			>
-				<Suspense fallback={<LineLoading />}>
-					<Outlet />
-					<ScrollRestoration />
-				</Suspense>
-			</main>
-		</AuthGuard>
+	// Si no hay permisos requeridos, no usar AuthGuard
+	const content = (
+		<main
+			data-slot="slash-layout-main"
+			className={cn(
+				"flex-auto w-full flex flex-col",
+				"transition-[max-width] duration-300 ease-in-out",
+				"px-4 sm:px-6 py-4 sm:py-6 md:px-8 mx-auto",
+				{
+					"max-w-full": themeStretch,
+					"xl:max-w-screen-xl": !themeStretch,
+				},
+			)}
+			style={{
+				willChange: "max-width",
+			}}
+		>
+			<Suspense fallback={<LineLoading />}>
+				{children || <Outlet />}
+				<ScrollRestoration />
+			</Suspense>
+		</main>
 	);
+
+	// Solo usar AuthGuard si hay permisos requeridos
+	if (currentNavAuth && currentNavAuth.length > 0) {
+		return (
+			<AuthGuard checkAny={currentNavAuth} fallback={<Page403 />}>
+				{content}
+			</AuthGuard>
+		);
+	}
+
+	return content;
 };
 
 export default Main;

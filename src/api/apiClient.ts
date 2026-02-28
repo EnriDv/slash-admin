@@ -21,8 +21,16 @@ axiosInstance.interceptors.request.use(
 );
 
 axiosInstance.interceptors.response.use(
-	(res: AxiosResponse<Result<any>>) => {
+	(res: AxiosResponse<Result<any> | any>) => {
 		if (!res.data) throw new Error(t("sys.api.apiRequestFailed"));
+
+		// Si es un array o un objeto plano sin estructura Result, devolverlo directamente
+		if (Array.isArray(res.data) || !res.data.status) {
+			console.log("✅ Direct response (no Result wrapper):", res.data);
+			return res.data;
+		}
+
+		// Si tiene estructura Result, procesarla normalmente
 		const { status, data, message } = res.data;
 		if (status === ResultStatus.SUCCESS) {
 			return data;

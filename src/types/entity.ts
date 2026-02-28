@@ -82,7 +82,9 @@ export interface Menu extends CommonOptions, MenuMetaInfo {
 	type: PermissionType;
 }
 
-export type MenuMetaInfo = Partial<Pick<NavItemDataProps, "path" | "icon" | "caption" | "info" | "disabled" | "auth" | "hidden">> & {
+export type MenuMetaInfo = Partial<
+	Pick<NavItemDataProps, "path" | "icon" | "caption" | "info" | "disabled" | "auth" | "hidden">
+> & {
 	externalLink?: URL;
 	component?: string;
 };
@@ -90,3 +92,76 @@ export type MenuMetaInfo = Partial<Pick<NavItemDataProps, "path" | "icon" | "cap
 export type MenuTree = Menu & {
 	children?: MenuTree[];
 };
+// ============ Inventory Entities ============
+
+export interface Company {
+	id: string;
+	name: string;
+	code: string;
+	status: "active" | "inactive";
+	createdAt?: string;
+	updatedAt?: string;
+}
+
+export interface Warehouse {
+	id: string;
+	companyId: string;
+	name: string;
+	code: string;
+	status?: "active" | "inactive";
+	createdAt?: string;
+}
+
+export interface Product {
+	id: string;
+	code: string;
+	name: string;
+	category: string;
+	unit: string;
+	status: "active" | "inactive";
+	createdAt?: string;
+}
+
+export interface Stock {
+	id?: string;
+	productId: string;
+	warehouseId?: string;
+	quantity: number;
+	lastUpdated: string;
+	product?: Product;
+	warehouse?: Warehouse;
+}
+
+export interface StockAdjustmentRequest {
+	productId: string;
+	warehouseId?: string;
+	quantity: number;
+	reason: string;
+	date?: string;
+}
+
+export interface StockAdjustmentResponse extends StockAdjustmentRequest {
+	id: string;
+	companyId: string;
+	createdAt: string;
+}
+
+export interface KardexEntry {
+	id: string;
+	productId: string;
+	type: "entrada" | "salida" | "ajuste";
+	quantity: number;
+	reason: string;
+	date: string;
+	warehouseId?: string;
+	warehouse?: string;
+	createdAt?: string;
+}
+
+export interface InventoryDashboard {
+	totalProducts: number;
+	totalStock: number;
+	lowStockAlerts: number;
+	lastUpdated: string;
+	productsByCategory?: Record<string, number>;
+}

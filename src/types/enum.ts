@@ -14,6 +14,8 @@ export enum StorageEnum {
 	UserToken = "userToken",
 	Settings = "settings",
 	I18N = "i18nextLng",
+	Company = "activeCompany",
+	Warehouse = "activeWarehouse",
 }
 
 export enum ThemeMode {

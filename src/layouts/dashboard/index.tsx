@@ -5,36 +5,41 @@ import { ThemeLayout } from "#/enum";
 import Header from "./header";
 import Main from "./main";
 import { NavHorizontalLayout, NavMobileLayout, NavVerticalLayout, useFilteredNavData } from "./nav";
+import type { ReactNode } from "react";
 
-export default function DashboardLayout() {
+interface DashboardLayoutProps {
+	children?: ReactNode;
+}
+
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
 	const isMobile = useMediaQuery(down("md"));
 
 	return (
 		<div data-slot="slash-layout-root" className="w-full min-h-screen bg-background">
-			{isMobile ? <MobileLayout /> : <PcLayout />}
+			{isMobile ? <MobileLayout>{children}</MobileLayout> : <PcLayout>{children}</PcLayout>}
 		</div>
 	);
 }
 
-function MobileLayout() {
+function MobileLayout({ children }: DashboardLayoutProps) {
 	const navData = useFilteredNavData();
 	return (
 		<>
 			{/* Sticky Header */}
 			<Header leftSlot={<NavMobileLayout data={navData} />} />
-			<Main />
+			<Main>{children}</Main>
 		</>
 	);
 }
 
-function PcLayout() {
+function PcLayout({ children }: DashboardLayoutProps) {
 	const { themeLayout } = useSettings();
 
-	if (themeLayout === ThemeLayout.Horizontal) return <PcHorizontalLayout />;
-	return <PcVerticalLayout />;
+	if (themeLayout === ThemeLayout.Horizontal) return <PcHorizontalLayout>{children}</PcHorizontalLayout>;
+	return <PcVerticalLayout>{children}</PcVerticalLayout>;
 }
 
-function PcHorizontalLayout() {
+function PcHorizontalLayout({ children }: DashboardLayoutProps) {
 	const navData = useFilteredNavData();
 	return (
 		<>
@@ -43,12 +48,12 @@ function PcHorizontalLayout() {
 			{/* Sticky Nav */}
 			<NavHorizontalLayout data={navData} />
 
-			<Main />
+			<Main>{children}</Main>
 		</>
 	);
 }
 
-function PcVerticalLayout() {
+function PcVerticalLayout({ children }: DashboardLayoutProps) {
 	const settings = useSettings();
 	const { themeLayout } = settings;
 	const navData = useFilteredNavData();
@@ -68,7 +73,7 @@ function PcVerticalLayout() {
 				}}
 			>
 				<Header />
-				<Main />
+				<Main>{children}</Main>
 			</div>
 		</>
 	);
